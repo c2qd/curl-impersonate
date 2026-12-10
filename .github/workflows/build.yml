@@ -18,31 +18,27 @@ permissions:
 
 jobs:
   build-bsd:
-    name: OpenBSD-${{ matrix.version }} (aarch64) on ${{ matrix.runner }}
-    runs-on: ${{ matrix.runner }}
+    name: OpenBSD-${{ matrix.version }} (aarch64)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: cpa.sh {0}
     strategy:
       fail-fast: false
       matrix:
         version: ["7.9", "8.0"]
-        runner: [ubuntu-24.04, ubuntu-latest]
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
 
       - name: Start VM
-        uses: vmactions/openbsd-vm@v1
+        uses: cross-platform-actions/action@v1.8.0
         with:
-          release: ${{ matrix.version }}
-          arch: aarch64
-          cpu: 4
-          mem: 8192
-          custom-shell-name: vmsh
-          prepare: |
-            pkg_add -Uu
-            pkg_add cmake ninja gmake
+          operating_system: openbsd
+          version: ${{ matrix.version }}
+          architecture: arm64
 
       - name: Build in OpenBSD
-        shell: vmsh {0}
         run: |
           set -e
           install_dir="$PWD/install"
