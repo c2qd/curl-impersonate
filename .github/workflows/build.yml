@@ -37,6 +37,8 @@ jobs:
           operating_system: openbsd
           version: ${{ matrix.version }}
           architecture: arm64
+          cpu_count: 4
+          memory: 16G
 
       - name: Build in OpenBSD
         run: |
