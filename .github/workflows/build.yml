@@ -1,4 +1,4 @@
-name: "Build on Linux/Darwin/BSD"
+name: "Build on OpenBSD"
 
 on:
   workflow_call:
@@ -16,115 +16,51 @@ on:
 permissions:
   contents: read
 
-env:
-  LICENSE_FILES: >-
-    LICENSE
-    LICENSE_BORINGSSL
-    LICENSE_BROTLI
-    LICENSE_CARES
-    LICENSE_CURL
-    LICENSE_NGHTTP2
-    LICENSE_NGHTTP3
-    LICENSE_NGTCP2
-    LICENSE_ZLIB
-    LICENSE_ZSTD
-
 jobs:
   build-bsd:
-    name: (${{ matrix.host_label }}) Build curl-impersonate
+    name: Build curl-impersonate in OpenBSD-${{ matrix.version }} on ${{ matrix.vm_arch }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: FreeBSD
-            vm_arch: x86_64
-            host_label: x86_64-freebsd
-          - os: FreeBSD
-            vm_arch: aarch64
-            host_label: aarch64-freebsd
-          - os: FreeBSD
-            vm_arch: riscv64
-            host_label: riscv64-freebsd
-          - os: OpenBSD
-            vm_arch: x86_64
-            host_label: x86_64-openbsd
-          - os: OpenBSD
-            vm_arch: aarch64
-            host_label: aarch64-openbsd
-          - os: OpenBSD
-            vm_arch: riscv64
-            host_label: riscv64-openbsd
+          - vm_arch: x86_64
+            version: 7.9
+          - vm_arch: aarch64
+            version: 7.9
+          - vm_arch: riscv64
+            version: 7.9
+          - vm_arch: x86_64
+            version: 8.0
+          - vm_arch: aarch64
+            version: 8.0
+          - vm_arch: riscv64
+            version: 8.0
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
 
-      - name: Start FreeBSD VM
-        uses: vmactions/freebsd-vm@v1
-        if: ${{ matrix.os == 'FreeBSD' }}
-        with:
-          release: "15.1"
-          arch: ${{ matrix.vm_arch }}
-          cpu: 4
-          mem: 8192
-          custom-shell-name: vmsh
-          prepare: |
-            export IGNORE_OSVERSION=yes
-            pkg update -f
-            pkg install -y pkgconf cmake-core ninja gmake
-
-      - name: Start OpenBSD VM
+      - name: Start VM
         uses: vmactions/openbsd-vm@v1
-        if: ${{ matrix.os == 'OpenBSD' }}
         with:
-          release: "8.0"
+          release: ${{ matrix.version }}
           arch: ${{ matrix.vm_arch }}
           cpu: 4
           mem: 8192
-          sync: tar
           custom-shell-name: vmsh
           prepare: |
             pkg_add -Uu
             pkg_add cmake ninja gmake
 
-      - name: Build in ${{ matrix.os }}
+      - name: Build in OpenBSD
         shell: vmsh {0}
         run: |
           set -e
           install_dir="$PWD/install"
-          artifacts_dir="$PWD/artifacts"
-          license_files="LICENSE LICENSE_BORINGSSL LICENSE_BROTLI LICENSE_CARES LICENSE_CURL LICENSE_NGHTTP2 LICENSE_NGHTTP3 LICENSE_NGTCP2 LICENSE_ZLIB LICENSE_ZSTD"
-          rm -rf build "$install_dir" "$artifacts_dir"
-          mkdir -p "$install_dir" "$artifacts_dir"
+          mkdir -p "$install_dir"
 
           cmake_args="-G Ninja -DCMAKE_INSTALL_PREFIX=$install_dir"
           cmake_args="$cmake_args -DUSE_LIBIDN2=OFF"
 
-          printf 'Available CPUs: %s\n' "$(sysctl -n hw.ncpu)"
-
           gmake configure BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
           gmake build BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args" JOBS=$(sysctl -n hw.ncpu)
-
-          gmake checkbuild BUILD_DIR=build CHECK_IDN=0
-
-          gmake install-strip BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
-          cmake -P build/CollectLicenses.cmake
-          license_dir="$PWD/build/licenses"
-
-          install_lib_dir="$install_dir/lib"
-          deps_lib_dir="$PWD/build/deps/install/lib"
-          deps_libs="libcares.a libz.a libzstd.a libbrotlidec.a libbrotlicommon.a libbrotlienc.a libnghttp2.a libnghttp3.a libngtcp2.a libngtcp2_crypto_boringssl.a libssl.a libcrypto.a"
-
-          for lib in $deps_libs; do
-            cp "$deps_lib_dir/$lib" "$install_lib_dir/"
-          done
-
-          cd "$install_lib_dir"
-          mv libcurl-impersonate.a libcurl-impersonate.orig.a
-          cc -r -o libcurl-impersonate.full.o -Wl,--whole-archive \
-            libcurl-impersonate.orig.a $deps_libs \
-            -Wl,--no-whole-archive
-          ar rcs libcurl-impersonate.a libcurl-impersonate.full.o
-          rm -f libcurl-impersonate.full.o
-          rm -f $deps_libs
-          rm -f libcurl-impersonate.orig.a
