@@ -41,6 +41,8 @@ jobs:
       - name: Build in OpenBSD
         run: |
           set -e
+          sudo pkg_add -Uu
+          sudo pkg_add cmake ninja gmake
           install_dir="$PWD/install"
           mkdir -p "$install_dir"
 
