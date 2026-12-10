@@ -25,17 +25,17 @@ jobs:
       matrix:
         include:
           - vm_arch: x86_64
-            version: 7.9
+            version: "7.9"
           - vm_arch: aarch64
-            version: 7.9
+            version: "7.9"
           - vm_arch: riscv64
-            version: 7.9
+            version: "7.9"
           - vm_arch: x86_64
-            version: 8.0
+            version: "8.0"
           - vm_arch: aarch64
-            version: 8.0
+            version: "8.0"
           - vm_arch: riscv64
-            version: 8.0
+            version: "8.0"
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
