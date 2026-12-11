@@ -39,7 +39,7 @@ jobs:
       - name: Wait for sysupgrade to complete
         run: |
           while true; do
-            if ssh -q -oConnectTimeout=2 openbsd true; do
+            if ssh -q -oConnectTimeout=2 openbsd true; then
               break
             fi
           done
