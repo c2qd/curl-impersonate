@@ -43,7 +43,7 @@ jobs:
           mkdir -p "$install_dir"
 
           cmake_args="-G Ninja -DCMAKE_INSTALL_PREFIX=$install_dir"
-          cmake_args="$cmake_args -DUSE_LIBIDN2=OFF -DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22"
+          cmake_args="$cmake_args -DUSE_LIBIDN2=OFF -DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_ASM_COMPILER_ID=Clang"
 
           gmake configure BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
           gmake build BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args" JOBS=$(sysctl -n hw.ncpu)
