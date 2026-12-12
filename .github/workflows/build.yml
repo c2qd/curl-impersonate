@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build-bsd:
-    name: OpenBSD-current (aarch64)
+    name: OpenBSD-8.0 (aarch64)
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
@@ -32,30 +32,18 @@ jobs:
           cpu: 4
           mem: 8192
 
-      - name: Update OpenBSD to snapshot
-        run: |
-          ssh -q openbsd sysupgrade -s || true
-
-      - name: Wait for sysupgrade to complete
-        run: |
-          while true; do
-            if ssh -q -oConnectTimeout=2 openbsd true; then
-              break
-            fi
-          done
-
       - name: Build in OpenBSD
         shell: openbsd {0}
         run: |
           set -e
           pkg_add -Uu
-          pkg_add cmake ninja gmake
+          pkg_add cmake ninja gmake llvm%22
 
           install_dir="$PWD/install"
           mkdir -p "$install_dir"
 
           cmake_args="-G Ninja -DCMAKE_INSTALL_PREFIX=$install_dir"
-          cmake_args="$cmake_args -DUSE_LIBIDN2=OFF"
+          cmake_args="$cmake_args -DUSE_LIBIDN2=OFF -DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22"
 
           gmake configure BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
           gmake build BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args" JOBS=$(sysctl -n hw.ncpu)
