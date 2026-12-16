@@ -18,27 +18,23 @@ permissions:
 
 jobs:
   build-bsd:
-    name: OpenBSD-${{ matrix.version }} (aarch64)
+    name: OpenBSD-8.0 (aarch64)
     runs-on: ubuntu-latest
     defaults:
       run:
         shell: cpa.sh {0}
-    strategy:
-      fail-fast: false
-      matrix:
-        version: ["7.9", "8.0"]
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Start VM
         uses: cross-platform-actions/action@v1.8.0
         with:
           operating_system: openbsd
-          version: ${{ matrix.version }}
+          version: "8.0"
           architecture: arm64
           cpu_count: 4
-          memory: 16G
+          memory: 8G
 
       - name: Build in OpenBSD
         run: |
@@ -46,10 +42,8 @@ jobs:
           sudo pkg_add -Uu
           sudo pkg_add cmake ninja gmake
           install_dir="$PWD/install"
-          mkdir -p "$install_dir"
 
           cmake_args="-G Ninja -DCMAKE_INSTALL_PREFIX=$install_dir"
-          cmake_args="$cmake_args -DUSE_LIBIDN2=OFF"
 
           gmake configure BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
-          gmake build BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args" JOBS=$(sysctl -n hw.ncpu)
+          gmake build BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
