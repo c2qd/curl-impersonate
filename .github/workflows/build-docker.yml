@@ -48,7 +48,7 @@ jobs:
           fi
 
       - name: Build debian docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/debian.dockerfile
@@ -58,7 +58,7 @@ jobs:
             ${{ secrets.DOCKER_USERNAME && format('{0}/', secrets.DOCKER_USERNAME) }}curl-impersonate:latest
 
       - name: Build alpine docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/alpine.dockerfile
