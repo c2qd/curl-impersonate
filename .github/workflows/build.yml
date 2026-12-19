@@ -654,19 +654,19 @@ jobs:
     needs: build-apple-release
     steps:
       - name: Download device slice
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ios-slice.arm64-apple-ios
           path: ${{ runner.temp }}/ios/device
 
       - name: Download simulator slice
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ios-slice.arm64-apple-ios-simulator
           path: ${{ runner.temp }}/ios/simulator-arm64
 
       - name: Download Intel simulator slice
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ios-slice.x86_64-apple-ios-simulator
           path: ${{ runner.temp }}/ios/simulator-x86_64
