@@ -59,7 +59,7 @@ jobs:
           make install BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
           python3 tests/check_install.py --prefix "$install_dir"
 
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.10'
 
