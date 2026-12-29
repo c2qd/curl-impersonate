@@ -18,8 +18,12 @@ permissions:
 
 jobs:
   build-bsd:
-    name: OpenBSD-8.0 (aarch64)
-    runs-on: ubuntu-latest
+    name: OpenBSD-8.0 aarch64 on ${{ matrix.runson }}
+    runs-on: ${{ matrix.runson }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runson: ["ubuntu-26.04", "ubuntu-26.04-arm"]
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
