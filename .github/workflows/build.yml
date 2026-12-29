@@ -528,26 +528,32 @@ jobs:
             vm_arch: x86_64
             host_label: x86_64-freebsd
             release_only: false
+            crosscompile: false
           - os: FreeBSD
             vm_arch: aarch64
             host_label: aarch64-freebsd
             release_only: true
+            crosscompile: false
           - os: FreeBSD
             vm_arch: riscv64
             host_label: riscv64-freebsd
             release_only: true
+            crosscompile: false
           - os: OpenBSD
             vm_arch: x86_64
             host_label: x86_64-openbsd
             release_only: false
-          # - os: OpenBSD
-          #   vm_arch: aarch64
-          #   host_label: aarch64-openbsd
-          #   release_only: true
+            crosscompile: false
+          - os: OpenBSD
+            vm_arch: x86_64
+            host_label: aarch64-openbsd
+            release_only: true
+            crosscompile: true
           - os: OpenBSD
             vm_arch: riscv64
             host_label: riscv64-openbsd
             release_only: true
+            crosscompile: false
     steps:
       - name: Skip release-only ${{ matrix.os }} target
         if: ${{ matrix.release_only && !startsWith(github.ref, 'refs/tags/') }}
@@ -583,6 +589,12 @@ jobs:
           prepare: |
             pkg_add -Uu
             pkg_add cmake ninja gmake
+            if [ "${{ matrix.host_label }}" = "aarch64-openbsd" ]; then
+              pkg_add llvm%22
+              for pkg in base80 comp80; do
+                ftp -o - "https://cdn.openbsd.org/pub/OpenBSD/8.0/arm64/$pkg.tgz" | tar xzf - -C "${{ runner.temp }}/sysroot"
+              done
+            fi
 
       - name: Build in ${{ matrix.os }}
         if: ${{ !matrix.release_only || startsWith(github.ref, 'refs/tags/') }}
@@ -597,6 +609,15 @@ jobs:
 
           cmake_args="-G Ninja -DCMAKE_INSTALL_PREFIX=$install_dir"
           cmake_args="$cmake_args -DUSE_LIBIDN2=OFF"
+          if [ "${{ matrix.host_label }}" = "aarch64-openbsd" ]; then
+            llvm_major=22
+            cmake_args="$cmake_args -DLLVM_MAJOR=$llvm_major -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain/aarch64-unknown-openbsd.cmake -DCMAKE_SYSROOT="${{ runner.temp }}/sysroot"
+            CC=clang-$llvm_major
+            AR=llvm-ar-$llvm_major
+          else
+            CC=cc
+            AR=ar
+          fi
 
           gmake configure BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
           gmake build BUILD_DIR=build CMAKE_CONFIGURE_ARGS="$cmake_args"
@@ -617,10 +638,10 @@ jobs:
 
           cd "$install_lib_dir"
           mv libcurl-impersonate.a libcurl-impersonate.orig.a
-          cc -r -o libcurl-impersonate.full.o -Wl,--whole-archive \
+          $CC -r -o libcurl-impersonate.full.o -Wl,--whole-archive \
             libcurl-impersonate.orig.a $deps_libs \
             -Wl,--no-whole-archive
-          ar rcs libcurl-impersonate.a libcurl-impersonate.full.o
+          $AR rcs libcurl-impersonate.a libcurl-impersonate.full.o
           rm -f libcurl-impersonate.full.o
           rm -f $deps_libs
           rm -f libcurl-impersonate.orig.a
