@@ -1,4 +1,4 @@
-et(CMAKE_SYSTEM_NAME OpenBSD)
+set(CMAKE_SYSTEM_NAME OpenBSD)
 set(CMAKE_SYSTEM_PROCESSOR aarch64)
 set(TARGET_TRIPLE aarch64-unknown-openbsd)
 
