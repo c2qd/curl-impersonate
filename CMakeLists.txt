@@ -344,6 +344,9 @@ endif()
 if(CMAKE_ASM_NASM_COMPILER)
   list(APPEND _boringssl_cmake_args "-DCMAKE_ASM_NASM_COMPILER=${CMAKE_ASM_NASM_COMPILER}")
 endif()
+if(CMAKE_ASM_COMPILER_TARGET)
+  list(APPEND _boringssl_cmake_args "-DCMAKE_ASM_COMPILER_TARGET=${CMAKE_ASM_COMPILER_TARGET}")
+endif()
 
 _track_external_project_patch(
   boringssl _boringssl_patch_file _boringssl_patch_changed
