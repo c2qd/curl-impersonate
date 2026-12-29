@@ -52,6 +52,7 @@ jobs:
             pkg_add cmake ninja gmake
             if [ "${{ matrix.host_label }}" = "aarch64-openbsd" ]; then
               pkg_add llvm%22
+              mkdir -p "${{ runner.temp }}/sysroot"
               for pkg in base80 comp80; do
                 ftp -o - "https://cdn.openbsd.org/pub/OpenBSD/8.0/arm64/$pkg.tgz" | tar xzf - -C "${{ runner.temp }}/sysroot"
               done
