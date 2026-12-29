@@ -47,6 +47,7 @@ jobs:
           cpu: 4
           mem: 8192
           custom-shell-name: vmsh
+          sync: tar
           prepare: |
             pkg_add -Uu
             pkg_add cmake ninja gmake
