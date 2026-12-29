@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 if(POLICY CMP0135)
-  cmake_policy(SET CMP0135 NEW)
+    cmake_policy(SET CMP0135 NEW)
 endif()
 
 project(curl_impersonate_superbuild LANGUAGES C CXX)
@@ -11,14 +11,14 @@ include(ProcessorCount)
 
 find_program(_gmake_exe gmake)
 if(_gmake_exe)
-  set(AUTOTOOLS_MAKE "${_gmake_exe}")
+    set(AUTOTOOLS_MAKE "${_gmake_exe}")
 else()
-  set(AUTOTOOLS_MAKE "make")
+    set(AUTOTOOLS_MAKE "make")
 endif()
 
 ProcessorCount(_nproc)
 if(NOT _nproc)
-  set(_nproc 4)
+    set(_nproc 4)
 endif()
 set(SUBJOBS "${_nproc}" CACHE STRING "Parallel build jobs")
 
@@ -49,11 +49,11 @@ set(CURL_IMPERSONATE_VERSION "" CACHE STRING
   "Override the curl-impersonate version (defaults to an exact clean Git tag or local)")
 set(_curl_impersonate_version "local")
 if(CURL_IMPERSONATE_VERSION)
-  set(_curl_impersonate_version "${CURL_IMPERSONATE_VERSION}")
+    set(_curl_impersonate_version "${CURL_IMPERSONATE_VERSION}")
 else()
-  find_package(Git QUIET)
-  if(GIT_FOUND)
-    execute_process(
+    find_package(Git QUIET)
+    if(GIT_FOUND)
+        execute_process(
       COMMAND "${GIT_EXECUTABLE}" status --porcelain --untracked-files=normal
       WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
       RESULT_VARIABLE _git_status_result
@@ -61,7 +61,7 @@ else()
       OUTPUT_STRIP_TRAILING_WHITESPACE
       ERROR_QUIET
     )
-    execute_process(
+        execute_process(
       COMMAND "${GIT_EXECUTABLE}" describe --tags --exact-match HEAD
       WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
       RESULT_VARIABLE _git_tag_result
@@ -69,11 +69,11 @@ else()
       OUTPUT_STRIP_TRAILING_WHITESPACE
       ERROR_QUIET
     )
-    if(_git_status_result EQUAL 0 AND _git_status STREQUAL "" AND
+        if(_git_status_result EQUAL 0 AND _git_status STREQUAL "" AND
        _git_tag_result EQUAL 0 AND NOT _git_tag STREQUAL "")
-      string(REGEX REPLACE "^v" "" _curl_impersonate_version "${_git_tag}")
+            string(REGEX REPLACE "^v" "" _curl_impersonate_version "${_git_tag}")
+        endif()
     endif()
-  endif()
 endif()
 message(STATUS "curl-impersonate version: ${_curl_impersonate_version}")
 
@@ -89,31 +89,31 @@ set(CURL_URL "https://github.com/curl/curl/archive/${CURL_VERSION}.tar.gz")
 
 set(_disable_boringssl_asm_default OFF)
 if(WIN32)
-  string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _ci_system_processor_lc)
-  string(TOLOWER "${CMAKE_C_COMPILER_TARGET}" _ci_c_target_lc)
-  string(TOLOWER "${CMAKE_CXX_COMPILER_TARGET}" _ci_cxx_target_lc)
-  string(TOLOWER "${CMAKE_GENERATOR_PLATFORM}" _ci_generator_platform_lc)
-  if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+    string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _ci_system_processor_lc)
+    string(TOLOWER "${CMAKE_C_COMPILER_TARGET}" _ci_c_target_lc)
+    string(TOLOWER "${CMAKE_CXX_COMPILER_TARGET}" _ci_cxx_target_lc)
+    string(TOLOWER "${CMAKE_GENERATOR_PLATFORM}" _ci_generator_platform_lc)
+    if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
       OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
-    if(_ci_system_processor_lc MATCHES "arm64|aarch64"
+        if(_ci_system_processor_lc MATCHES "arm64|aarch64"
         OR _ci_c_target_lc MATCHES "arm64|aarch64"
         OR _ci_cxx_target_lc MATCHES "arm64|aarch64"
         OR _ci_generator_platform_lc MATCHES "arm64")
-      set(_disable_boringssl_asm_default ON)
-    endif()
-  elseif(MINGW)
-    if(_ci_system_processor_lc MATCHES "^arm$|armv7"
+            set(_disable_boringssl_asm_default ON)
+        endif()
+    elseif(MINGW)
+        if(_ci_system_processor_lc MATCHES "^arm$|armv7"
         OR _ci_c_target_lc MATCHES "^arm$|armv7"
         OR _ci_cxx_target_lc MATCHES "^arm$|armv7")
-      set(_disable_boringssl_asm_default ON)
+            set(_disable_boringssl_asm_default ON)
+        endif()
     endif()
-  endif()
 endif()
 option(DISABLE_BORINGSSL_ASM "Disable BoringSSL asm (arm64 workaround)" ${_disable_boringssl_asm_default})
 if(WIN32 OR APPLE OR ANDROID OR CMAKE_SYSTEM_NAME MATCHES "BSD$")
-  set(_use_libidn2_default OFF)
+    set(_use_libidn2_default OFF)
 else()
-  set(_use_libidn2_default ON)
+    set(_use_libidn2_default ON)
 endif()
 option(USE_LIBIDN2 "Build and use libidn2/libunistring for IDN support" ${_use_libidn2_default})
 option(CURL_SUBPROJECT_FORCE_OPENSSL_PATHS
@@ -127,7 +127,7 @@ set(DEPS_BUILD_DIR "${CMAKE_BINARY_DIR}/deps/build")
 set(DEPS_INSTALL_DIR "${CMAKE_BINARY_DIR}/deps/install")
 
 if(WIN32)
-  find_program(PATCH_EXE patch
+    find_program(PATCH_EXE patch
     HINTS
       "$ENV{ProgramFiles}/Git/usr/bin"
       "$ENV{ProgramW6432}/Git/usr/bin"
@@ -135,15 +135,15 @@ if(WIN32)
       "C:/Program Files (x86)/Git/usr/bin"
   )
 else()
-  find_program(PATCH_EXE NAMES gpatch patch)
+    find_program(PATCH_EXE NAMES gpatch patch)
 endif()
 if(NOT PATCH_EXE)
-  set(PATCH_EXE patch)
+    set(PATCH_EXE patch)
 endif()
 
 function(_invalidate_external_project project reason)
-  message(STATUS "${reason}; invalidating the ${project} external project")
-  file(REMOVE_RECURSE
+    message(STATUS "${reason}; invalidating the ${project} external project")
+    file(REMOVE_RECURSE
     "${CMAKE_BINARY_DIR}/${project}-prefix/src/${project}-stamp"
     "${DEPS_SRC_DIR}/${project}"
     "${DEPS_BUILD_DIR}/${project}"
@@ -151,64 +151,71 @@ function(_invalidate_external_project project reason)
 endfunction()
 
 function(_track_external_project_patch project patch_file_var patch_changed_var)
-  set(_patch_file "${CMAKE_SOURCE_DIR}/patches/${project}.patch")
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    set(_patch_file "${CMAKE_SOURCE_DIR}/patches/${project}.patch")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${_patch_file}"
   )
 
-  set(_patch_changed OFF)
-  set(_patch_stamp
+    set(_patch_changed OFF)
+    set(_patch_stamp
     "${CMAKE_BINARY_DIR}/${project}-prefix/src/${project}-stamp/${project}-patch"
   )
-  if(EXISTS "${_patch_stamp}" AND
+    if(EXISTS "${_patch_stamp}" AND
      "${_patch_file}" IS_NEWER_THAN "${_patch_stamp}")
-    set(_patch_changed ON)
-    _invalidate_external_project("${project}" "${project}.patch changed")
-  endif()
+        set(_patch_changed ON)
+        _invalidate_external_project("${project}" "${project}.patch changed")
+    endif()
 
-  set(${patch_file_var} "${_patch_file}" PARENT_SCOPE)
-  set(${patch_changed_var} "${_patch_changed}" PARENT_SCOPE)
+    set(${patch_file_var} "${_patch_file}" PARENT_SCOPE)
+    set(${patch_changed_var} "${_patch_changed}" PARENT_SCOPE)
 endfunction()
 
 set(_toolchain_cmake_args)
 if(CMAKE_C_COMPILER)
-  list(APPEND _toolchain_cmake_args "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}")
+    list(APPEND _toolchain_cmake_args "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}")
 endif()
+if(CMAKE_C_COMPILER_TARGET)
+    list(APPEND _toolchain_cmake_args "-DCMAKE_C_COMPILER_TARGET=${CMAKE_C_COMPILER_TARGET}")
+endif()
+if(CMAKE_CXX_COMPILER_TARGET)
+    list(APPEND _toolchain_cmake_args "-DCMAKE_CXX_COMPILER_TARGET=${CMAKE_CXX_COMPILER_TARGET}")
+endif()
+
 if(CMAKE_CXX_COMPILER)
-  list(APPEND _toolchain_cmake_args "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
+    list(APPEND _toolchain_cmake_args "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
 endif()
 if(CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME)
-  list(APPEND _toolchain_cmake_args "-DCMAKE_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}")
+    list(APPEND _toolchain_cmake_args "-DCMAKE_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}")
 endif()
 if(CMAKE_SYSTEM_PROCESSOR)
-  list(APPEND _toolchain_cmake_args "-DCMAKE_SYSTEM_PROCESSOR=${CMAKE_SYSTEM_PROCESSOR}")
+    list(APPEND _toolchain_cmake_args "-DCMAKE_SYSTEM_PROCESSOR=${CMAKE_SYSTEM_PROCESSOR}")
 endif()
 if(CMAKE_SYSROOT)
     list(APPEND _toolchain_cmake_args "-DCMAKE_SYSROOT=${CMAKE_SYSROOT}")
 endif()
 if(CMAKE_OSX_SYSROOT)
-  list(APPEND _toolchain_cmake_args "-DCMAKE_OSX_SYSROOT=${CMAKE_OSX_SYSROOT}")
+    list(APPEND _toolchain_cmake_args "-DCMAKE_OSX_SYSROOT=${CMAKE_OSX_SYSROOT}")
 endif()
 if(CMAKE_OSX_DEPLOYMENT_TARGET)
-  list(APPEND _toolchain_cmake_args "-DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}")
+    list(APPEND _toolchain_cmake_args "-DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}")
 endif()
 if(CMAKE_MSVC_RUNTIME_LIBRARY)
-  list(APPEND _toolchain_cmake_args
+    list(APPEND _toolchain_cmake_args
     "-DCMAKE_MSVC_RUNTIME_LIBRARY=${CMAKE_MSVC_RUNTIME_LIBRARY}"
     "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW"
   )
 endif()
 if(MINGW)
-  list(APPEND _toolchain_cmake_args
+    list(APPEND _toolchain_cmake_args
     "-DCMAKE_EXE_LINKER_FLAGS=-static"
     "-DCMAKE_SHARED_LINKER_FLAGS=-static"
   )
 endif()
 if(CMAKE_LINKER)
-  list(APPEND _toolchain_cmake_args "-DCMAKE_LINKER=${CMAKE_LINKER}")
+    list(APPEND _toolchain_cmake_args "-DCMAKE_LINKER=${CMAKE_LINKER}")
 endif()
 if(ANDROID)
-  list(APPEND _toolchain_cmake_args
+    list(APPEND _toolchain_cmake_args
     "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
     "-DCMAKE_ANDROID_NDK=${CMAKE_ANDROID_NDK}"
     "-DANDROID_ABI=${ANDROID_ABI}"
@@ -239,9 +246,9 @@ list(JOIN _common_cmake_args " " _common_cmake_args_str)
 # c-ares
 set(_cares_platform_args)
 if(APPLE)
-  # New Apple SDKs expose pipe2 even for deployment targets that lack it.
-  # Use c-ares's portable pipe/fcntl fallback.
-  list(APPEND _cares_platform_args -DHAVE_PIPE2=OFF)
+    # New Apple SDKs expose pipe2 even for deployment targets that lack it.
+    # Use c-ares's portable pipe/fcntl fallback.
+    list(APPEND _cares_platform_args -DHAVE_PIPE2=OFF)
 endif()
 ExternalProject_Add(cares
   URL "${CARES_URL}"
@@ -336,10 +343,10 @@ set(_boringssl_cmake_args
   -DBUILD_TESTING=OFF
 )
 if(DISABLE_BORINGSSL_ASM)
-  list(APPEND _boringssl_cmake_args -DOPENSSL_NO_ASM=ON)
+    list(APPEND _boringssl_cmake_args -DOPENSSL_NO_ASM=ON)
 endif()
 if(CMAKE_ASM_NASM_COMPILER)
-  list(APPEND _boringssl_cmake_args "-DCMAKE_ASM_NASM_COMPILER=${CMAKE_ASM_NASM_COMPILER}")
+    list(APPEND _boringssl_cmake_args "-DCMAKE_ASM_NASM_COMPILER=${CMAKE_ASM_NASM_COMPILER}")
 endif()
 
 _track_external_project_patch(
@@ -361,18 +368,18 @@ set(BORINGSSL_SRC_DIR "${source_dir}")
 set(BORINGSSL_BIN_DIR "${binary_dir}")
 if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
     OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
-  set(BORINGSSL_SSL_LIB "${DEPS_INSTALL_DIR}/lib/ssl.lib")
-  set(BORINGSSL_CRYPTO_LIB "${DEPS_INSTALL_DIR}/lib/crypto.lib")
+    set(BORINGSSL_SSL_LIB "${DEPS_INSTALL_DIR}/lib/ssl.lib")
+    set(BORINGSSL_CRYPTO_LIB "${DEPS_INSTALL_DIR}/lib/crypto.lib")
 else()
-  set(BORINGSSL_SSL_LIB "${DEPS_INSTALL_DIR}/lib/libssl.a")
-  set(BORINGSSL_CRYPTO_LIB "${DEPS_INSTALL_DIR}/lib/libcrypto.a")
+    set(BORINGSSL_SSL_LIB "${DEPS_INSTALL_DIR}/lib/libssl.a")
+    set(BORINGSSL_CRYPTO_LIB "${DEPS_INSTALL_DIR}/lib/libcrypto.a")
 endif()
 set(BORINGSSL_INCLUDE_DIR "${BORINGSSL_SRC_DIR}/include")
 
 set(_ngtcp2_boringssl_libs_arg)
 if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
     OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
-  list(APPEND _ngtcp2_boringssl_libs_arg "-DBORINGSSL_LIBRARIES=${BORINGSSL_SSL_LIB}|${BORINGSSL_CRYPTO_LIB}")
+    list(APPEND _ngtcp2_boringssl_libs_arg "-DBORINGSSL_LIBRARIES=${BORINGSSL_SSL_LIB}|${BORINGSSL_CRYPTO_LIB}")
 endif()
 
 # nghttp2
@@ -428,7 +435,7 @@ ExternalProject_Add(nghttp3
 # ngtcp2
 _track_external_project_patch(ngtcp2 _ngtcp2_patch_file _ngtcp2_patch_changed)
 if(_boringssl_patch_changed)
-  _invalidate_external_project(ngtcp2 "boringssl.patch changed")
+    _invalidate_external_project(ngtcp2 "boringssl.patch changed")
 endif()
 ExternalProject_Add(ngtcp2
   LIST_SEPARATOR |
@@ -460,14 +467,14 @@ ExternalProject_Add(ngtcp2
 
 # libidn2
 if(USE_LIBIDN2)
-  set(_libidn2_archive "${DEPS_INSTALL_DIR}/lib/libidn2.a")
-  if(NOT EXISTS "${_libidn2_archive}")
-    message(FATAL_ERROR
+    set(_libidn2_archive "${DEPS_INSTALL_DIR}/lib/libidn2.a")
+    if(NOT EXISTS "${_libidn2_archive}")
+        message(FATAL_ERROR
       "USE_LIBIDN2 requires prebuilt libidn2 in ${DEPS_INSTALL_DIR}. "
       "Run `make prepare-libidn2` before configuring CMake, or use "
       "`make configure` so the Autotools IDN preparation runs first.")
-  endif()
-  add_custom_target(libidn2
+    endif()
+    add_custom_target(libidn2
     COMMAND ${CMAKE_COMMAND} -E echo "Using prebuilt libidn2 from ${DEPS_INSTALL_DIR}"
   )
 endif()
@@ -482,7 +489,7 @@ set(_curl_use_pkgconfig_flag
 )
 set(_curl_clean_env)
 if(NOT WIN32)
-  list(APPEND _curl_clean_env
+    list(APPEND _curl_clean_env
     "CPATH="
     "C_INCLUDE_PATH="
     "CPLUS_INCLUDE_PATH="
@@ -493,19 +500,19 @@ if(NOT WIN32)
 endif()
 
 if(WIN32)
-  set(_curl_idn_flags -DUSE_WIN32_IDN=ON -DUSE_LIBIDN2=OFF)
+    set(_curl_idn_flags -DUSE_WIN32_IDN=ON -DUSE_LIBIDN2=OFF)
 elseif(APPLE)
-  if(USE_LIBIDN2)
-    set(_curl_idn_flags -DUSE_APPLE_IDN=OFF -DUSE_LIBIDN2=ON)
-  else()
-    set(_curl_idn_flags -DUSE_APPLE_IDN=ON -DUSE_LIBIDN2=OFF)
-  endif()
+    if(USE_LIBIDN2)
+        set(_curl_idn_flags -DUSE_APPLE_IDN=OFF -DUSE_LIBIDN2=ON)
+    else()
+        set(_curl_idn_flags -DUSE_APPLE_IDN=ON -DUSE_LIBIDN2=OFF)
+    endif()
 elseif(ANDROID)
-  set(_curl_idn_flags -DUSE_LIBIDN2=OFF)
+    set(_curl_idn_flags -DUSE_LIBIDN2=OFF)
 elseif(USE_LIBIDN2)
-  set(_curl_idn_flags -DUSE_LIBIDN2=ON)
+    set(_curl_idn_flags -DUSE_LIBIDN2=ON)
 else()
-  set(_curl_idn_flags -DUSE_LIBIDN2=OFF)
+    set(_curl_idn_flags -DUSE_LIBIDN2=OFF)
 endif()
 
 # Single curl build mode: produce shared+static libcurl and static curl binary.
@@ -518,22 +525,22 @@ set(_curl_build_flags
 
 set(_curl_ca_flags)
 if(NOT CURL_CA_BUNDLE STREQUAL "")
-  list(APPEND _curl_ca_flags "-DCURL_CA_BUNDLE=${CURL_CA_BUNDLE}")
+    list(APPEND _curl_ca_flags "-DCURL_CA_BUNDLE=${CURL_CA_BUNDLE}")
 endif()
 if(NOT CURL_CA_PATH STREQUAL "")
-  list(APPEND _curl_ca_flags "-DCURL_CA_PATH=${CURL_CA_PATH}")
+    list(APPEND _curl_ca_flags "-DCURL_CA_PATH=${CURL_CA_PATH}")
 endif()
 
 set(_curl_deps zlib zstd brotli boringssl nghttp2 ngtcp2 nghttp3)
 
 if(ANDROID)
-  set(_curl_resolver_flags
+    set(_curl_resolver_flags
     -DENABLE_ARES=OFF
     -DENABLE_THREADED_RESOLVER=ON
   )
 else()
-  list(APPEND _curl_deps cares)
-  set(_curl_resolver_flags
+    list(APPEND _curl_deps cares)
+    set(_curl_resolver_flags
     -DENABLE_ARES=ON
     -DENABLE_THREADED_RESOLVER=OFF
     -DCARES_USE_STATIC_LIBS=ON
@@ -542,19 +549,19 @@ else()
   )
 endif()
 if(USE_LIBIDN2)
-  list(APPEND _curl_deps libidn2)
+    list(APPEND _curl_deps libidn2)
 endif()
 
 if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
     OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
-  set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libzs.lib")
-  set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/zstd_static.lib")
+    set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libzs.lib")
+    set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/zstd_static.lib")
 elseif(MINGW)
-  set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libzs.a")
-  set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/libzstd.a")
+    set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libzs.a")
+    set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/libzstd.a")
 else()
-  set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libz.a")
-  set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/libzstd.a")
+    set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libz.a")
+    set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/libzstd.a")
 endif()
 
 set(_curl_staged_dependency_args
@@ -562,14 +569,14 @@ set(_curl_staged_dependency_args
 )
 if(NOT (MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
       OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")))
-  set(_curl_c_flags "${CMAKE_C_FLAGS}")
-  set(_curl_cxx_flags "${CMAKE_CXX_FLAGS}")
-  string(PREPEND _curl_c_flags "-I${DEPS_INSTALL_DIR}/include ")
-  string(PREPEND _curl_cxx_flags "-I${DEPS_INSTALL_DIR}/include ")
-  string(STRIP "${_curl_c_flags}" _curl_c_flags)
-  string(STRIP "${_curl_cxx_flags}" _curl_cxx_flags)
+    set(_curl_c_flags "${CMAKE_C_FLAGS}")
+    set(_curl_cxx_flags "${CMAKE_CXX_FLAGS}")
+    string(PREPEND _curl_c_flags "-I${DEPS_INSTALL_DIR}/include ")
+    string(PREPEND _curl_cxx_flags "-I${DEPS_INSTALL_DIR}/include ")
+    string(STRIP "${_curl_c_flags}" _curl_c_flags)
+    string(STRIP "${_curl_cxx_flags}" _curl_cxx_flags)
 
-  list(APPEND _curl_staged_dependency_args
+    list(APPEND _curl_staged_dependency_args
     "-DCMAKE_C_FLAGS=${_curl_c_flags}"
     "-DCMAKE_CXX_FLAGS=${_curl_cxx_flags}"
     "-DBROTLI_INCLUDE_DIR=${DEPS_INSTALL_DIR}/include"
@@ -585,14 +592,14 @@ if(NOT (MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
   )
 endif()
 if(APPLE)
-  list(APPEND _curl_staged_dependency_args
+    list(APPEND _curl_staged_dependency_args
     "-DCMAKE_IGNORE_PREFIX_PATH=/usr/local|/opt/homebrew"
     "-DCMAKE_IGNORE_PATH=/usr/local/include|/usr/local/lib|/opt/homebrew/include|/opt/homebrew/lib"
   )
 endif()
 if(USE_LIBIDN2 AND NOT WIN32)
-  # The prebuild makes libidn2 self-contained with its included libunistring.
-  list(APPEND _curl_staged_dependency_args
+    # The prebuild makes libidn2 self-contained with its included libunistring.
+    list(APPEND _curl_staged_dependency_args
     "-DLIBIDN2_INCLUDE_DIR=${DEPS_INSTALL_DIR}/include"
     "-DLIBIDN2_LIBRARY=${DEPS_INSTALL_DIR}/lib/libidn2.a"
   )
@@ -600,32 +607,32 @@ endif()
 
 set(_curl_platform_flags)
 if(WIN32)
-  list(APPEND _curl_platform_flags -DENABLE_UNICODE=ON -DCURL_CA_NATIVE=ON)
+    list(APPEND _curl_platform_flags -DENABLE_UNICODE=ON -DCURL_CA_NATIVE=ON)
 endif()
 if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
     OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
-  set(_curl_platform_c_flags "${CMAKE_C_FLAGS}")
-  string(APPEND _curl_platform_c_flags " /DNGHTTP2_STATICLIB=1 /DNGTCP2_STATICLIB=1 /DNGHTTP3_STATICLIB=1 /Dstrtok_r=strtok_s")
-  list(APPEND _curl_platform_flags "-DCMAKE_C_FLAGS=${_curl_platform_c_flags}")
-  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    list(APPEND _curl_platform_flags "-Dssize_t=__int64")
-  else()
-    list(APPEND _curl_platform_flags "-Dssize_t=long")
-  endif()
+    set(_curl_platform_c_flags "${CMAKE_C_FLAGS}")
+    string(APPEND _curl_platform_c_flags " /DNGHTTP2_STATICLIB=1 /DNGTCP2_STATICLIB=1 /DNGHTTP3_STATICLIB=1 /Dstrtok_r=strtok_s")
+    list(APPEND _curl_platform_flags "-DCMAKE_C_FLAGS=${_curl_platform_c_flags}")
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        list(APPEND _curl_platform_flags "-Dssize_t=__int64")
+    else()
+        list(APPEND _curl_platform_flags "-Dssize_t=long")
+    endif()
 elseif(MINGW)
-  set(_curl_platform_c_flags "${CMAKE_C_FLAGS}")
-  string(APPEND _curl_platform_c_flags " -DNGHTTP2_STATICLIB=1 -DNGTCP2_STATICLIB=1 -DNGHTTP3_STATICLIB=1")
-  list(APPEND _curl_platform_flags "-DCMAKE_C_FLAGS=${_curl_platform_c_flags}")
+    set(_curl_platform_c_flags "${CMAKE_C_FLAGS}")
+    string(APPEND _curl_platform_c_flags " -DNGHTTP2_STATICLIB=1 -DNGTCP2_STATICLIB=1 -DNGHTTP3_STATICLIB=1")
+    list(APPEND _curl_platform_flags "-DCMAKE_C_FLAGS=${_curl_platform_c_flags}")
 elseif(APPLE)
-  list(APPEND _curl_platform_flags -DUSE_APPLE_SECTRUST=ON)
+    list(APPEND _curl_platform_flags -DUSE_APPLE_SECTRUST=ON)
 endif()
 if(CMAKE_MSVC_RUNTIME_LIBRARY)
-  list(APPEND _curl_platform_flags "-DCMAKE_MSVC_RUNTIME_LIBRARY=${CMAKE_MSVC_RUNTIME_LIBRARY}")
+    list(APPEND _curl_platform_flags "-DCMAKE_MSVC_RUNTIME_LIBRARY=${CMAKE_MSVC_RUNTIME_LIBRARY}")
 endif()
 
 set(_curl_openssl_flags)
 if(CURL_SUBPROJECT_FORCE_OPENSSL_PATHS)
-  list(APPEND _curl_openssl_flags
+    list(APPEND _curl_openssl_flags
     -DOPENSSL_ROOT_DIR=${DEPS_INSTALL_DIR}
     -DOPENSSL_INCLUDE_DIR=${BORINGSSL_INCLUDE_DIR}
     -DOPENSSL_SSL_LIBRARY=${BORINGSSL_SSL_LIB}
@@ -641,7 +648,7 @@ _track_external_project_patch(curl _curl_patch_file _curl_patch_changed)
 if(NOT _curl_patch_changed AND
    (_brotli_patch_changed OR _boringssl_patch_changed OR
     _nghttp3_patch_changed OR _ngtcp2_patch_changed))
-  _invalidate_external_project(curl "A curl dependency patch changed")
+    _invalidate_external_project(curl "A curl dependency patch changed")
 endif()
 
 ExternalProject_Add(curl
@@ -735,14 +742,14 @@ add_custom_target(install-all
 # Install runtime artifacts and the files needed by libcurl consumers.
 # Do not call curl's own install target, which also installs docs/manpages.
 if(WIN32)
-  install(PROGRAMS "${DEPS_BUILD_DIR}/curl/src/curl-impersonate.exe" DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(PROGRAMS "${DEPS_BUILD_DIR}/curl/src/curl-impersonate.exe" DESTINATION ${CMAKE_INSTALL_BINDIR})
 elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-  install(PROGRAMS "${DEPS_BUILD_DIR}/curl/src/curl-impersonate.app/curl-impersonate" DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(PROGRAMS "${DEPS_BUILD_DIR}/curl/src/curl-impersonate.app/curl-impersonate" DESTINATION ${CMAKE_INSTALL_BINDIR})
 else()
-  install(PROGRAMS "${DEPS_BUILD_DIR}/curl/src/curl-impersonate" DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(PROGRAMS "${DEPS_BUILD_DIR}/curl/src/curl-impersonate" DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 if(WIN32)
-  install(
+    install(
     DIRECTORY "${DEPS_BUILD_DIR}/curl/lib/"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}
     FILES_MATCHING
@@ -752,7 +759,7 @@ if(WIN32)
       PATTERN "libcurl-impersonate*.dll"
   )
 else()
-  install(
+    install(
     DIRECTORY "${DEPS_BUILD_DIR}/curl/lib/"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}
     FILES_MATCHING
@@ -799,12 +806,12 @@ install(
   DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 if(WIN32)
-  file(GLOB _curl_wrapper_scripts CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/win/bin/curl_*.bat")
+    file(GLOB _curl_wrapper_scripts CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/win/bin/curl_*.bat")
 else()
-  file(GLOB _curl_wrapper_scripts CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/bin/curl_*")
+    file(GLOB _curl_wrapper_scripts CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/bin/curl_*")
 endif()
 if(_curl_wrapper_scripts)
-  install(PROGRAMS ${_curl_wrapper_scripts} DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(PROGRAMS ${_curl_wrapper_scripts} DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 # Release workflows collect licenses separately from installation.
